@@ -1,12 +1,93 @@
+
+import { createClient } from '@supabase/supabase-js';
 import express from 'express';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 const app = express();
+const PORT = 3001;
 
+// Middleware
+app.use(express.json());
+
+// Verificar variables de entorno
+if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) {
+    console.error('Faltan las credenciales de Supabase en .env');
+    process.exit(1);
+}
+
+// Conectar con Supabase
+const supabase = createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_KEY
+);
+
+// Ruta principal
 app.get('/', (req, res) => {
-    res.send('<h1>Hola des mi app con supabase</h1>');
+    res.send('<h1>Hola desde mi app con Supabase</h1>');
 });
 
-const PORTO = 3001;
-app.listen(PORTO, () => {
-    console.log(`Escuchar la aplicacion http://localhost:${PORTO}`);
+// Probar conexión y consultar usuarios
+app.get('/usuarios', async (req, res) => {
+    try {
+        const { data, error } = await supabase
+            .from('usuarios')
+            .select('*');
+
+        if (error) {
+            return res.status(500).json({
+                mensaje: 'Error al consultar Supabase',
+                error: error.message
+            });
+        }
+
+        res.json(data);
+
+    } catch (error) {
+        res.status(500).json({
+            error: error.message
+        });
+    }
+});
+
+// Registrar usuarios
+app.post('/usuarios', async (req, res) => {
+    try {
+        const { nombre } = req.body;
+
+        if (!nombre || typeof nombre !== 'string' || nombre.trim().length < 3) {
+            return res.status(400).json({
+                error: 'El nombre debe tener al menos 3 caracteres'
+            });
+        }
+
+        const { data, error } = await supabase
+            .from('usuarios')
+            .insert([{ nombre: nombre.trim() }])
+            .select()
+            .single();
+
+        if (error) {
+            return res.status(500).json({
+                mensaje: 'Error al registrar usuario',
+                error: error.message
+            });
+        }
+
+        res.status(201).json({
+            mensaje: 'Usuario registrado correctamente',
+            data
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            error: error.message
+        });
+    }
+});
+
+// Iniciar servidor
+app.listen(PORT, () => {
+    console.log(`Servidor funcionando en http://localhost:${PORT}`);
 });

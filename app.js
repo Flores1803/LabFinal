@@ -170,6 +170,44 @@ app.put('/usuarios/:id', async (req, res) => {
     }
 });
 
+// Eliminar un usuario por ID
+app.delete('/usuarios/:id', async (req, res) => {
+    try {
+        const usuarioId = Number(req.params.id);
+
+        if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+            return res.status(400).json({
+                error: 'ID de usuario inválido'
+            });
+        }
+
+        const { data, error } = await supabase
+            .from('usuarios')
+            .delete()
+            .eq('id', usuarioId)
+            .select()
+            .maybeSingle();
+
+        if (error) {
+            return res.status(500).json({
+                error: error.message
+            });
+        }
+
+        if (!data) {
+            return res.status(404).json({
+                error: `Usuario con ID ${usuarioId} no encontrado`
+            });
+        }
+
+        res.status(204).end();
+
+    } catch (error) {
+        res.status(500).json({
+            error: error.message
+        });
+    }
+});
 
 // Iniciar servidor
 app.listen(PORT, () => {

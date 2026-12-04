@@ -9,5 +9,9 @@
   "keywords": [],
   "author": "Jaime Flores Mamani - Tecnologias Emergentes",
   "license": "ISC",
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "express": "^5.3.0"
+  }
 }

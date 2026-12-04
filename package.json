@@ -1,0 +1,13 @@
+{
+  "name": "supabase",
+  "version": "1.0.0",
+  "description": "Backend con supabase",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Jaime Flores Mamani - Tecnologias Emergentes",
+  "license": "ISC",
+  "type": "module"
+}

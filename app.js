@@ -122,6 +122,55 @@ app.get('/usuarios/:id', async (req, res) => {
     }
 });
 
+// Actualizar un usuario por ID
+app.put('/usuarios/:id', async (req, res) => {
+    try {
+        const usuarioId = Number(req.params.id);
+        const { nombre } = req.body;
+
+        if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+            return res.status(400).json({
+                error: 'ID de usuario inválido'
+            });
+        }
+
+        if (
+            typeof nombre !== 'string' ||
+            nombre.trim().length < 3
+        ) {
+            return res.status(400).json({
+                error: 'El nombre debe tener al menos 3 caracteres'
+            });
+        }
+        const { data, error } = await supabase
+            .from('usuarios')
+            .update({ nombre: nombre.trim() })
+            .eq('id', usuarioId)
+            .select()
+            .maybeSingle();
+
+        if (error) {
+            return res.status(500).json({
+                error: error.message
+            });
+        }
+
+        if (!data) {
+            return res.status(404).json({
+                error: `Usuario con ID ${usuarioId} no encontrado`
+            });
+        }
+
+        res.json({data});
+
+    } catch (error) {
+        res.status(500).json({
+            error: error.message
+        });
+    }
+});
+
+
 // Iniciar servidor
 app.listen(PORT, () => {
     console.log(`Servidor funcionando en http://localhost:${PORT}`);

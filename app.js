@@ -75,10 +75,45 @@ app.post('/usuarios', async (req, res) => {
             });
         }
 
-        res.status(201).json({
-            mensaje: 'Usuario registrado correctamente',
-            data
+        res.status(201).json({data});
+
+    } catch (error) {
+        res.status(500).json({
+            error: error.message
         });
+    }
+});
+
+// Obtener un usuario por ID
+app.get('/usuarios/:id', async (req, res) => {
+    try {
+        const usuarioId = Number(req.params.id);
+
+        if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+            return res.status(400).json({
+                error: 'ID de usuario inválido'
+            });
+        }
+
+        const { data, error } = await supabase
+            .from('usuarios')
+            .select('*')
+            .eq('id', usuarioId)
+            .maybeSingle();
+
+        if (error) {
+            return res.status(500).json({
+                error: error.message
+            });
+        }
+
+        if (!data) {
+            return res.status(404).json({
+                error: `Usuario con ID ${usuarioId} no encontrado`
+            });
+        }
+
+        res.json(data);
 
     } catch (error) {
         res.status(500).json({
